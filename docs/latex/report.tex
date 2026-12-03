@@ -1,0 +1,299 @@
+
+\documentclass[a4paper]{article}
+
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{stmaryrd}
+\usepackage{amsmath, amssymb, amsfonts}
+
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xspace}
+\usepackage{esvect}
+\usepackage{derivative}
+\usepackage{minted}
+\usepackage[obeyspaces]{url}
+
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usetikzlibrary{angles, quotes}
+\usetikzlibrary{intersections, arrows.meta, decorations.pathmorphing, backgrounds, positioning, fit}
+
+\usepackage{siunitx}
+\sisetup{
+	output-decimal-marker = {,},
+	inter-unit-product = \ensuremath{{}\cdot{}}
+}
+
+\usepackage{array}
+\newcolumntype{C}{>{$}c<{$}}
+\usepackage{booktabs}
+
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\usepackage{geometry}
+\geometry{
+	a4paper, 
+	left = 2cm,
+	right = 2cm,
+	top = 2cm,
+	bottom = 2cm
+}
+
+\definecolor{linkcolor}{named}{MidnightBlue}
+\definecolor{citecolor}{named}{RawSienna}
+\definecolor{urlcolor}{named}{BrickRed}
+
+\hypersetup{
+	plainpages = false,
+	bookmarksdepth = 4,
+	colorlinks = true,
+	linkcolor = linkcolor,
+	anchorcolor = red,
+	citecolor = citecolor,
+	filecolor = red,
+	urlcolor = urlcolor
+}
+
+\bookmarksetup{
+	open = true,
+	openlevel = 0,
+	numbered = true,
+}
+
+\def\UrlMoreBreaks{\do\*\do\~\do\'\do\"}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds}
+\makeatother
+
+\newcommand{\donc}{\quad\textrm{donc}\quad}
+\newcommand{\dou}{\quad\textrm{d'où}\quad}
+\newcommand{\alors}{\quad\textrm{alors}\quad}
+\newcommand{\et}{\quad\textrm{et}\quad}
+\newcommand{\avec}{\quad\textrm{avec}\quad}
+\newcommand{\ie}{\quad\textrm{ie}\quad}
+\newcommand{\tq}{\quad\textrm{tel que}\quad}
+\newcommand{\car}{\quad\textrm{car}\quad}
+
+\newcommand{\mb}{\mathbb}
+\newcommand{\mc}{\mathcal}
+\newcommand{\mf}{\mathfrak}
+\renewcommand{\leq}{\leqslant}
+\renewcommand{\geq}{\geqslant}
+\newcommand{\eps}{\varepsilon}
+\renewcommand{\l}{\ell}
+\newcommand{\lb}{\llbracket}
+\newcommand{\rb}{\rrbracket}
+
+\renewcommand{\it}{\item}
+\newcommand{\ib}{\item[\textbullet]}
+
+\DeclareMathOperator*{\equals}{=}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\norme}[1]{\left\|#1\right\|}
+
+\author{Marco \bsc{Paina}}
+\title{Modélisation analytique et numérique de la trajectoire d'une mission spatiale vers un astéroïde}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Introduction}
+
+La demande en minerais spécifiques comme les terres rares ne cesse de croître et certains de ces minerais seraient présents en très grande quantité dans les astéroïdes. Mettre en place des solutions pour rendre possible l'exploitation minière des astéroïdes est donc une des solutions envisageables pour répondre à cet enjeu sociétal.
+
+\medskip
+
+L’avènement de l’industrie des hautes technologies a causé une hausse phénoménale de la demande en certains types de minerais précieux comme les terres rares. Ceux-ci sont présents en quantité limitée sur Terre et pourraient rapidement être épuisés si la tendance actuelle se poursuit. Cependant, l’analyse de la composition des météorites et des techniques spectroscopiques comme celles présentées dans l’article \cite{Article} paru dans \emph{Astronomy \& Astrophysics} ont montré que ces minerais étaient présents en grande quantité dans certains astéroïdes. On estime que l'astéroïde Psyché 16 de la ceinture d'astéroïdes comprise entre la Terre et Mars contiendrait suffisamment de fer et de nickel pour subvenir aux besoins humains pendant plusieurs millions d'années. Même un astéroïde de diamètre moyen (1 kilomètre environ) aurait une valeur marchande plus élevée que l'ensemble des gisements de minerais connus sur Terre. C’est de ce constat qu’est née la volonté de développer l'exploitation minière des astéroïdes.
+
+\medskip
+
+Même si plusieurs entreprises se sont déjà spécialisées dans ce domaine, comme la bien-nommée \emph{Asteroid mining corporation}, nous sommes encore loin d'être en mesure de réaliser cet objectif et l'exploitation minière des astéroïdes n'en est qu'à ses premiers balbutiements. Cependant, plusieurs missions spatiales ont déjà réussi avec succès à récupérer des échantillons de la surface d'astéroïdes, dans le but de les ramener sur Terre pour étudier leur composition, comme les deux sondes japonaises \emph{Hayabusa} et \emph{Hayabusa 2}, ainsi que \emph{OSIRIS-Rex} plus récemment, qui vient de quitter l'astéroïde Bénou, objectif de sa mission. 
+
+\medskip
+
+Comme expliqué dans la thèse de Max \bsc{Murphy} \cite{Murphy}, réaliser des opérations de minage sur des astéroïdes plutôt que sur d’autres planètes présente l’avantage de nécessiter moins de fuel. De plus, ces astéroïdes pourraient servir d'étapes lors de futures missions spatiales, ce qui ferait économiser le coût que représente le retour des minerais sur Terre. Cependant, si la masse, la trajectoire et la composition des planètes du système solaire est précisément connue, celles des petits corps célestes comme les astéroïdes sont plus difficiles à maîtriser, alors même que leur connaissance précise est nécessaire à la planification de n'importe quelle opération de minage. Différentes bases de données répertorient néanmoins tous les éléments connus sur ces corps, comme celle de la NASA \cite{JPL}.
+
+\medskip
+
+La trajectoire la plus simple à modéliser pour rejoindre un astéroïde est l'orbite de transfert de \bsc{Hohmmann}, qui ne nécessite que deux changements de vitesse. Ainsi, nous nous demanderons dans quelle mesure il est possible d'utiliser le modèle des orbites de \bsc{Hohmann} pour retrouver la trajectoire d'une mission spatiale vers un astéroïde.
+
+\medskip
+
+On déterminera tout d'abord une méthode d'intégration numérique adéquate pour répondre à notre problème. On s'intéressera pour ceci à l'algorithme de \bsc{Verlet}, adapté à la situation car il préserve l'énergie des corps étudiés. On le testera dans le cas simple d'un problème à deux corps, en prenant comme situation d'étude le transfert d'un satellite d'une orbite basse vers une orbite géostationnaire. Ensuite, on étudiera un problème plus proche de la situation présentée initialement, en tentant de retrouver la trajectoire de la sonde MAVEN. Enfin, on déterminera si cette méthode est transposable au cas d'un astéroïde.
+
+\tableofcontents
+
+\section{Orbites de transfert}
+
+\subsection{Delta-V}
+
+La quantité déterminante pour juger de la faisabilité d'une mission vers un astéroïde est le Delta-V qu'elle nécessite. Le Delta-V d'une fusée est la somme des normes des changements de vitesse possibles avec le fuel contenu dans la fusée. Celui d'une trajectoire n'est pas la somme des normes des changements de vitesse de la fusée qui parcourt la trajectoire, comme on pourrait l'imaginer, mais uniquement la somme de ceux réalisés à l'aide d'impulsions dûes au moteur de la fusée. 
+
+\medskip
+
+L'équation de \bsc{Tsiolkovski} $$ \Delta \vv v = - \vv*{v}{e} \ln \left( \frac{m_i}{m_f} \right), $$ dont l'expression provient de la loi des actions réciproques de \bsc{Newton}, montre bien que le Delta-V et la masse de fuel contenue dans la fusée sont directement liés. 
+
+\subsection{Orbites de transfert de Hohmann}
+
+Une fois l'astéroïde sur lequel miner choisi et son orbite déterminée se pose la question de la trajectoire à suivre pour rejoindre cet astéroïde. Comme expliqué dans le rapport de Shane D. \bsc{Ross} de l'Institut de technologie de Californie \cite{Rapport}, il est souvent envisageable de réaliser une orbite de transfert de \bsc{Hohmann} pour rejoindre l'orbite d'un astéroïde. Comme le montre la Figure \ref{fig:hohmann}, ce type de transfert permet de naviguer entre deux orbites circulaires d'un même astre. L'orbite de transfert a son aphélie et sa périhélie sur les deux orbites circulaires. Cette technique présente l'avantage de ne nécessiter que deux impulsions : une au départ pour se placer sur l'orbite de transfert et une à l'arrivée pour la quitter, ce qui réduit la quantité de fuel dépensée, et est plus simple à modéliser qu'un moteur à impulsion continue.
+
+\medskip
+
+La conservation de l'énergie mécanique lors du parcours de l'ellipse permet d'écrire facilement les deux Delta-V qu'il faut fournir à la fusée lors du parcours de l'ellipse. On a $$ \Delta v = \sqrt{\frac{MG}{R}} \left( \sqrt{\frac{2R'}{R+R'}} - 1 \right) \et \Delta v' = \sqrt{\frac{MG}{R'}} \left( 1 - \sqrt{\frac{2R}{R+R'}} \right). $$
+
+\medskip
+
+De plus, même si la trajectoire de la mission vers l'astéroïde ne suit pas une orbite de \bsc{Hohmann}, il reste intéressant de l'étudier car elle fournit un ordre de grandeur du Delta-V que nécessiteront les missions vers l'astéroïde, et donc de leur faisabilité. En effet, d'après Max \bsc{Murphy} \cite{Murphy}, celui-ci serait minimal pour un transfert de type \bsc{Hohmann}.
+
+\section{Méthode numérique dans le cas d'un seul astre}
+
+\subsection{Schéma d'intégration de Verlet}
+
+Dans le but de réaliser une simulation numérique des situations étudiées, on doit choisir un schéma d'intégration approprié. Le schéma d'intégration d'\bsc{Euler}, qui est d'ordre 1, présente l'inconvénient de ne pas du tout respecter la conservation de l'énergie mécanique, pourtant caractéristique des mouvements des systèmes étudiés dans le cadre d'un problème gravitationnel. En effet, un objet uniquement soumis à une force $$ \vv F = - \frac{A}{m} \cdot \vv x \avec A \geq 0 $$ gagnera entre en un pas d'intégration une quantité d'énergie $$ E_{i+1} - E_i = h^2 \cdot A \cdot E_i. $$ Cette quantité étant à chaque pas positive, la trajectoire du système étudié finira inévitablement par diverger.
+
+\medskip
+
+Le schéma d'intégration de \bsc{Verlet}, qui est quant à lui d'ordre 2, est très efficace dans des situations où l'accélération n'est fonction que de la position, et pas de la vitesse, comme c'est le cas ici. Grâce à la connaissance de $x(t)$ et $v(t)$, on peut calculer $$ \vv x(t + dt) = \vv x + \vv v(t) dt + \vv a(t) \frac{dt^2}2 \et \vv v(t + dt)  = \vv v(t) + \frac12 (\vv a(t) + \vv a(t+dt)) dt. $$ Dans la situation décrite précédemment, on trouve alors $$ E_{i+1} - E_i = \mc{O} (h^3). $$ De plus, la différence d'énergie n'est pas systématiquement de même signe donc la trajectoire calculée est bien plus proche de la trajectoire théorique qu'avec l'algorithme d'\bsc{Euler}.
+
+\subsection{Concordance des résultats théoriques et numériques dans un cas simple}
+
+Pour tester l'algorithme, on l'applique au cas simple du transfert d'un satellite de la Terre d'une orbite basse vers une orbite géostationnaire. La Figure \ref{fig:hohmann_extremes} récapitule les différentes situations possibles en fonction de la valeur du delta-V donné au satellite lorsqu'il quitte l'orbite basse. On trace ensuite la courbe représentant la valeur de l'aphélie de l'orbite de transfert obtenue en fonction du delta-V donné au satellite en Figure \ref{fig:hohmann_test}. On constate que les mesures numériques concordent exactement avec la courbe théorique, ce qui conforme la validité de l'algorithme de Verlet dans la situation étudiée.
+
+\section{Problème à 3 astres}
+
+\subsection{Influence de la Terre}
+
+Cependant, dans le cas d'une sonde qui cherche à rejoindre un astéroïde, la situation diffère légèrement. En effet, nous ne sommes plus dans un problème à un corps mais dans un problème à trois corps car le satellite part de la Terre qui orbite, ainsi que l'astéroïde, autour du Soleil. Dans cette situation, la Terre influe évidemment sur la trajectoire de la sonde spatiale.
+
+\medskip
+
+Pour étudier cette situation plus complexe, on se limitera dans un premier temps à des trajectoire quasi-circulaires comme celle des planètes. C'est pour cela qu'on s'intéressera au cas de la sonde MAVEN partie de la Terre en 2013 pour étudier l'atmosphère martienne en utilisant une orbite de \bsc{Hohmann} et dont la trajectoire est décrite dans la conférence de la NASA \cite{Maven}. Si on donne à MAVEN la valeur théorique calculée précédemment de vitesse initiale, on obtient la trajectoire dessinée en Figure \ref{fig:maven_max}. Comme on pouvait s'y attendre, l'ellipse parcourue par MAVEN a un demi-grand axe bien trop faible pour rejoindre Mars car l'attraction gravitationnelle de la Terre la retient. Pour une vitesse initiale bien plus élevée, on obtient la trajectoire nommée \og Max \fg sur la même figure. On peut donc supposer que la vitesse initiale à conférer à MAVEN est comprise entre la valeur théorique et la valeur \og Max \fg, ce qui permettait de réaliser une dichotomie pour trouver cette vitesse.
+
+\subsection{Comportement chaotique}
+
+Néanmoins, en traçant la trajectoire de MAVEN pour différentes vitesses initiales, on obtient les courbes tracées en Figure \ref{fig:maven_test}. On constate que celles-ci sont complètement imprévisibles et même parfois contre-intuitives. Le comportement de la sonde en fonction de la vitesse initiale est impossible à prédire, il est chaotique. 
+
+\medskip
+
+De même, toutes les simulations numériques réalisées jusqu'ici ont été faites en donnant en position initiale à la sonde celle de la Terre décalée d'un rayon terrestre dans la direction de son vecteur vitesse. En fixant la vitesse initiale arbitrairement au milieu de l'intervalle [valeur théorique, max] et en faisant varier le nombre de rayons terrestres de décalage par rapport à la position de la Terre à t $= 0$, on obtient les courbes de la Figure \ref{fig:maven_position}. On constate que la dépendance de la trajectoire en la position initiale est elle-aussi impossible à décrire car le comportement est chaotique.
+
+\subsection{Dichotomie}
+
+Par la suite, on gardera une position initiale décalée d'un rayon terrestre par rapport à celle de la Terre. Avec une recherche \og manuelle \fg d'une plage de valeurs de vitesses initiales contenant une vitesse permettant de rejoindre Mars et sur laquelle le comportement de la trajectoire en fonction de la vitesse est plus simple à étudier, comme celle présentée en Figure \ref{fig:maven_voir}, on est à même de réaliser notre dichotomie.
+
+\medskip
+
+Celle-ci renvoie une vitesse initiale de \SI{54560}{m.s^{-1}}, soit une valeur $1.7$ fois plus grande que la valeur théorique pour un problème à un corps de \SI{32560}{m.s^{-1}}. Pour cette vitesse initiale, on obtient la trajectoire de MAVEN tracée en Figure \ref{fig:maven_dicho}. Néanmoins, on constate sur cette figure qu'à la date où MAVEN a rejoint Mars, dans notre simulation, la sonde est légèrement en retard sur la planète. Cela montre que l'algorithme ne parvient pas à simuler parfaitement les conditions réelles du trajet de MAVEN. 
+
+\section{Cas des astéroïdes}
+
+La trajectoire des astéroïdes est plus complexe que celle des planètes du Système solaire. Les différents types de trajectoire sont présentés sur la Figure \ref{fig:asteroides}. D'après le rapport de \bsc{Ross} \cite{Rapport}, on envisage d'utiliser des orbites de \bsc{Hohmann} pour rejoindre des astéroïdes \bsc{Amor} de haute excentricité ou des astéroïdes \bsc{Apollon} (avec la périhélie de l'orbite de transfert sur l'orbite de la Terre et l'aphélie sur l'orbite de l'astéroïde) ou pour rejoindre des astéroïdes \bsc{Aton} de haute excentricité (avec l'aphélie de l'orbite de transfert sur l'orbite de la Terre et la périhélie sur l'orbite de l'astéroïde).
+
+\medskip
+
+L'orbite de Mars était quasi-circulaire et comprise dans le même plan que celle de la Terre. Cependant, nous avons eu de grosses difficultés à réaliser une simulation numérique de la trajectoire de MAVEN vers Mars à cause de la dépendance chaotique en les conditions initiales de position et de vitesse. L'orbite des astéroïdes étant bien plus elliptique et dans un autre plan que celui de l'orbite de la Terre, nous ne pouvons réaliser une simulation numérique convaincante d'une orbite de transfert de Hohmann vers un astéroïde.
+
+\clearpage
+
+\listoffigures
+
+\bigskip
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.5\textwidth]{hohmann.pdf}
+\caption {\label{fig:hohmann} Schéma d'une orbite de \bsc{Hohmann}}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\textwidth]{hohmann_extremes.pdf}
+\caption {\label{fig:hohmann_extremes} Modélisation de l'orbite de transfert d'un satellite}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\textwidth]{hohmann_test.pdf}
+\caption {\label{fig:hohmann_test} Delta-V nécessaire en fonction du demi-grand axe de l'ellipse}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.7\textwidth]{maven_max.pdf}
+\caption {\label{fig:maven_max} Trajectoire de MAVEN avec les valeurs théoriques précédentes}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\textwidth]{maven_test.pdf}
+\caption {\label{fig:maven_test} Trajectoire de MAVEN pour différentes vitesses initiales}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\textwidth]{maven_position.pdf}
+\caption {\label{fig:maven_position} Trajectoire de MAVEN pour différentes positions initiales}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\textwidth]{maven_voir.pdf}
+\caption {\label{fig:maven_voir} Plage de valeurs sur laquelle le comportement de MAVEN est étudiable}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\textwidth]{maven_dicho.pdf}
+\caption {\label{fig:maven_dicho} Trajectoire obtenue avec le résultat de la dichotomie}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.6\textwidth]{asteroides.pdf}
+\caption {\label{fig:asteroides} Schéma des différentes orbites possibles pour un astéroïde}
+\end{figure}
+
+\clearpage
+
+\renewcommand\refname{Références bibliographiques}
+
+\begin{thebibliography}{9}
+\bibitem{Article}
+	S. \bsc{Ieva}, E. \bsc{Dotto}, D. \bsc{Perna}, M. A. \bsc{Barucci}, F. \bsc{Bernardi}, S. \bsc{Fornasier}, F. \bsc{De Luise}, E. \bsc{Perozzi}, A. \bsc{Rossi}, J.R. \bsc{Brucato},
+	\emph{Astronomy \& Astrophysics}, volume 569, 
+	September 2014, 
+	\emph{Low Delta-V near-Earth asteroids: A survey of suitable targets for space missions}, 
+	\url{https://www.aanda.org/articles/aa/pdf/2014/09/aa22283-13.pdf}.
+\bibitem{Murphy}
+	Max \bsc{Murphy},
+	\emph{Delta-V to near-Earth asteroids: An examination of the Shoemaker-Helin equations},
+	Harvard college thesis,
+	April 2015,
+	\url{https://zenodo.org/record/32160#.YJjO97UzY2w}.
+\bibitem{JPL}
+	NASA,
+	JPL Small-Body Database,
+	\url{https://ssd.jpl.nasa.gov/sbdb.cgi#top}.
+\bibitem{Rapport}
+	Shane D. \bsc{Ross}, 
+	\emph{Near-Earth Asteroid Mining}, 
+	Caltech internal report, 
+	December 2001, 
+	\url{http://www.dept.aoe.vt.edu/~sdross/papers/ross-asteroid-mining-2001.pdf}.
+\bibitem{Maven}
+	David \bsc{Folta}, Stuart \bsc{Demcak}, Brian \bsc{Young}, Kevin \bsc{Berry},
+	\emph{Transfer trajectory design for the Mars atmosphere and volatile evolution (MAVEN) mission},
+	Conference Paper,
+	February 2013,
+	\url{https://ntrs.nasa.gov/api/citations/20160000802/downloads/20160000802.pdf}.
+\end{thebibliography}
+
+\end{document}

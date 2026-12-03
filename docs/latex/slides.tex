@@ -1,0 +1,327 @@
+
+\documentclass[xcolor=dvipsnames, french]{beamer}
+\graphicspath{{figures/}}
+
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{multimedia}
+\usepackage{stmaryrd}
+\usepackage{amsmath, amssymb, amsfonts}
+
+\usepackage{xspace}
+\usepackage{esvect}
+\usepackage{derivative}
+\usepackage{minted}
+\PassOptionsToPackage{obeyspaces}{url}
+
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usetikzlibrary{angles, quotes}
+\usetikzlibrary{intersections, arrows.meta, decorations.pathmorphing, backgrounds, positioning, fit}
+
+\usepackage{siunitx}
+\sisetup{
+	output-decimal-marker = {,},
+	inter-unit-product = \ensuremath{{}\cdot{}}
+}
+
+\usepackage{array}
+\newcolumntype{C}{>{$}c<{$}}
+\usepackage{booktabs}
+
+\usepackage{hyperref}
+\usepackage{bookmark}
+
+\definecolor{linkcolor}{named}{MidnightBlue}
+\definecolor{citecolor}{named}{RawSienna}
+\definecolor{urlcolor}{named}{BrickRed}
+
+\hypersetup{
+	plainpages = false,
+	bookmarksdepth = 4,
+	colorlinks = true,
+	linkcolor = linkcolor,
+	anchorcolor = red,
+	citecolor = citecolor,
+	filecolor = red,
+	urlcolor = urlcolor
+}
+
+\bookmarksetup{
+	open = true,
+	openlevel = 0,
+	numbered = true,
+}
+
+\newcommand{\mb}{\mathbb}
+\newcommand{\mc}{\mathcal}
+\newcommand{\mf}{\mathfrak}
+\renewcommand{\leq}{\leqslant}
+\renewcommand{\geq}{\geqslant}
+\newcommand{\eps}{\varepsilon}
+\renewcommand{\l}{\ell}
+\newcommand{\lb}{\llbracket}
+\newcommand{\rb}{\rrbracket}
+
+\newcommand{\Ker}{\operatorname{Ker}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\rg}{\operatorname{rg}}
+\newcommand{\Vect}{\operatorname{Vect}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\renewcommand{\d}{\mbox{\,\textrm{d}}}
+
+\DeclareMathOperator*{\equals}{=}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\norme}[1]{\left\|#1\right\|}
+
+\usetheme{Warsaw}
+\useoutertheme{infolines}
+
+\hypersetup{pdfpagemode=FullScreen}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}[triangle]
+
+\author{Marco Paina}
+\title[Trajectoire vers un astéroïde]{Modélisation analytique et numérique de la trajectoire d'une mission spatiale vers un astéroïde}
+\institute{Présentation TIPE}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}
+\frametitle{Introduction}
+
+\begin{block}{Ressources par astéroïde}
+\begin{description}
+\item[Métaux précieux :] Pt, Au, Re, Ge
+\item[Autres éléments :] Fe, Co, Ni, Ag
+\end{description}
+\begin{itemize}
+\item Très grande quantité
+\item Valeur marchande très élevée
+\end{itemize}
+\end{block}
+
+\begin{block}{Difficultés}
+\begin{itemize}
+\item Difficultés techniques
+\item Rentabilité
+\item Trajectoire
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Sommaire}
+\framesubtitle{Dans quelle mesure est-il possible d'utiliser le modèle des orbites de Hohmann pour retrouver la trajectoire d'une mission spatiale vers un astéroïde ?}
+\tableofcontents[hideallsubsections, pausesections]
+\end{frame}
+
+\section{Orbites de transfert}
+
+\begin{frame}
+\frametitle{Delta-V}
+
+\begin{block}{Équation de Tsiolkovski}
+$ \Delta \vv v = - \vv*{v}{e} \ln \left( \frac{m_i}{m_f} \right) $
+\end{block}
+\bigskip
+
+\begin{itemize}
+\item Expression qui provient de la loi des actions réciproques
+\item Directement lié à la quantité de fuel dépensée
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Orbites de transfert de Hohmann}
+\begin{columns}
+
+\column{.5\textwidth}
+\includegraphics[width=\textwidth]{hohmann.pdf}
+
+\column{.5\textwidth}
+\begin{block}{Delta-V nécessaires}
+$$ \Delta v = \sqrt{\frac{MG}{R}} \left( \sqrt{\frac{2R'}{R+R'}} - 1 \right) $$
+$$ \Delta v' = \sqrt{\frac{MG}{R'}} \left( 1 - \sqrt{\frac{2R}{R+R'}} \right) $$
+\end{block}
+
+\end{columns}
+\end{frame}
+
+\section{Méthode numérique dans le cas d'un seul astre}
+
+\begin{frame}
+\frametitle{Schéma d'intégration de Verlet}
+
+\begin{block}{Expression de la position et la vitesse}
+$\vv x(t + dt) = \vv x + \vv v(t) dt + \vv a(t) \frac{dt^2}2 $ \\
+$\vv v(t + dt)  = \vv v(t) + \frac12 (\vv a(t) + \vv a(t+dt)) dt $
+\end{block}
+
+\begin{block}{Variation de l'énergie}
+Pour $\vv a = - A \cdot \vv x$ :
+\begin{description}
+\item[Euler :] $ E_{i+1} - E_i = h^2 \cdot A \cdot E_i $
+\item[Verlet :] $ E_{i+1} - E_i = \mc{O} (h^3) $
+\end{description} 
+\end{block}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Verlet appliqué à un cas simple}
+\begin{columns}
+
+\column{.7\textwidth}
+\includegraphics[width=\textwidth]{hohmann_extremes.pdf}
+
+\column{.3\textwidth}
+\begin{itemize}
+\item Cas simple pour tester l'algorithme
+\item Recherche du Delta-V adéquat pour rejoindre l'orbite géostationnaire
+\end{itemize}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Concordance des résultats théoriques et numériques}
+\begin{columns}
+
+\column{.7\textwidth}
+\includegraphics[width=\textwidth]{hohmann_test.pdf}
+
+\column{.3\textwidth}
+\begin{itemize}
+\item Delta-V trouvé numériquement qui correspond au Delta-V théorique
+\end{itemize}
+
+\end{columns}
+\end{frame}
+
+\section{Problème à 3 astres}
+
+\begin{frame}
+\frametitle{Influence de la Terre}
+\begin{columns}
+
+\column{.65\textwidth}
+\alt<1>{\includegraphics[width=\textwidth]{maven.pdf}}{\includegraphics[width=\textwidth]{maven_max.pdf}}
+
+\column{.35\textwidth}
+\begin{itemize}
+\item Valeur théorique trop faible pour permettre à la sonde de rejoindre Mars
+\uncover<2>{\item Réalisation d'une dichotomie pour trouver un Delta-V convenable}
+\end{itemize}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Difficultés à réaliser la dichotomie}
+\begin{columns}
+
+\column{.7\textwidth}
+\alt<1>{\includegraphics[width=\textwidth]{maven_test.pdf}}{\includegraphics[width=\textwidth]{maven_position.pdf}}
+
+\column{.3\textwidth}
+\begin{itemize}
+\setbeamertemplate{itemize item}[square]
+\item Dépendance à la vitesse initiale impossible à décrire
+\uncover<2>{\item Dépendance à la position initiale impossible à décrire}
+\setbeamertemplate{itemize item}[triangle]
+\uncover<2>{\item Comportement chaotique}
+\end{itemize}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Restriction à une plage de valeurs des conditions initiales}
+\begin{columns}
+
+\column{.25\textwidth}
+\begin{itemize}
+\item Recherche \og manuelle \fg d'une plage de valeurs sur laquelle le comportement est étudiable
+\end{itemize}
+
+\column{.75\textwidth}
+\includegraphics[width=\textwidth]{maven_voir.pdf}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Résultat de la dichotomie}
+
+\begin{block}{Résultats}
+\begin{description}
+\item [Valeur théorique :] \SI{32560}{m.s^{-1}}
+\item [Valeur calculée :] \SI{54560}{m.s^{-1}}
+\end{description}
+$\Longrightarrow$ Valeur calculée $1.7$ fois plus grande
+\end{block}
+
+\begin{center}
+\includegraphics[height=0.59\textheight]{maven_dicho.pdf}
+\end{center}
+
+\end{frame}
+
+\section{Cas des astéroïdes}
+
+\begin{frame}
+\frametitle{Trajectoires des astéroïdes}
+\begin{columns}
+
+\column{.6\textwidth}
+\includegraphics[width=\textwidth]{asteroides.pdf}
+
+\column{.4\textwidth}
+\begin{block}{Différents types d'astéroïdes}
+Utilisation d'orbites de Hohmann pour rejoindre :
+\begin{itemize}
+\item Des astéroïdes Amor de haute excentricité ou Apollon
+\item Des astéroïdes Aton de haute excentricité
+\end{itemize}
+\end{block}
+
+\end{columns}
+\end{frame}
+
+\appendix
+
+\section*{Conclusion}
+
+\begin{frame}
+\frametitle{Conclusion}
+
+\begin{block}{Calcul analytique}
+\begin{itemize}
+\item Transfert d'orbite autour d'un seul astre : \checkmark
+\item Problème à 3 astres : $\times$
+\end{itemize}
+\end{block}
+
+\bigskip
+
+\begin{block}{Calcul numérique}
+\begin{itemize}
+\item Orbite quasi-circulaire : \checkmark
+\item Orbite d'un astéroïde : $\times$
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\end{document}
